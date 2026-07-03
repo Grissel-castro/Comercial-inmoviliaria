@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GCC</title>
+
+<!-- Bootstrap 5 CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+<!-- Custom Styles -->
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#">
+    INMOBILIA
+    <span class="logo-sub">Alquiler &amp; Venta de Domicilios</span>
+  </a>
+  <nav>
+    <button class="active" data-page="catalogo" onclick="showPage('catalogo', this)">
+      <i class="bi bi-grid"></i> Catálogo
+    </button>
+    <button data-page="reserva" onclick="showPage('reserva', this)">
+      <i class="bi bi-bookmark-check"></i> Reservar
+    </button>
+  </nav>
+</header>
+
+<div class="page active" id="page-catalogo">
+
+  <div class="hero">
+    <div class="hero-eyebrow">Encuentra tu hogar ideal</div>
+    <h1 class="hero-title">Departamentos en <em>Alquiler</em> &amp; Venta</h1>
+    <p class="hero-sub">Selecciona las propiedades que te interesan · Reserva con 1 Bs por lugar</p>
+  </div>
+
+  <div class="container">
+
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-label">Total propiedades</div>
+        <div class="stat-value" id="stat-total">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Disponibles</div>
+        <div class="stat-value" id="stat-disp">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">En alquiler</div>
+        <div class="stat-value" id="stat-alquiler">—</div>
+      </div>
+      <div class="stat-card stat-gold">
+        <div class="stat-label">En venta</div>
+        <div class="stat-value" id="stat-venta">—</div>
+      </div>
+    </div>
+
+    <div id="alert-catalogo" class="alert"></div>
+
+    <div class="filter-bar">
+      <span style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink-3);font-weight:500;">Estado:</span>
+      <button class="filter-pill filter-estado active" onclick="filtrarEstado('todos', this)">Todos</button>
+      <button class="filter-pill filter-estado" onclick="filtrarEstado('disponible', this)">Disponibles</button>
+      <button class="filter-pill filter-estado" onclick="filtrarEstado('reservado', this)">Reservados</button>
+    </div>
+
+    <div class="filter-bar" style="margin-top:-0.75rem;">
+      <span style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink-3);font-weight:500;">Tipo:</span>
+      <button class="filter-pill filter-tipo active" onclick="filtrarTipo('todos', this)">Todos</button>
+      <button class="filter-pill filter-tipo" onclick="filtrarTipo('alquiler', this)">
+        <i class="bi bi-key"></i> Alquiler
+      </button>
+      <button class="filter-pill filter-tipo" onclick="filtrarTipo('venta', this)">
+        <i class="bi bi-house-door"></i> Venta
+      </button>
+    </div>
+
+    <div class="grid-cards" id="catalogo-grid"></div>
+
+    <div style="text-align:center;margin-top:3rem;padding:2rem;border-top:1px solid var(--border);">
+      <div style="font-family:var(--font-display);font-size:1.3rem;color:var(--ink-2);margin-bottom:0.5rem;">
+        ¿Encontraste algo que te gusta?
+      </div>
+      <p style="font-size:0.85rem;color:var(--ink-3);margin-bottom:1.25rem;max-width:440px;margin-left:auto;margin-right:auto;line-height:1.7;">
+        Selecciona una o varias propiedades y haz tu solicitud de reserva. El costo es <strong>1 Bs por lugar</strong>.
+        Después del pago te enviamos la información de contacto y dirección exacta.
+      </p>
+      <button class="btn btn-primary btn-lg" onclick="irAReserva()">
+        <i class="bi bi-bookmark-plus"></i> Ver mi selección y reservar
+      </button>
+    </div>
+
+  </div>
+</div>
+
+
+<div class="page" id="page-reserva">
+  <div class="container" style="max-width:760px;">
+
+    <h1 class="section-title">Solicitud de Reserva</h1>
+    <p class="section-sub">Completa tus datos y sube el comprobante de pago</p>
+
+    <div id="alert-reserva" class="alert"></div>
+
+    <div class="selected-summary" id="selected-summary-box">
+      <div class="selected-summary-title">
+        <i class="bi bi-check2-square"></i>
+        Has seleccionado <span id="res-count-badge" style="color:var(--gold-dark);font-weight:600;">0</span> lugar(es)
+      </div>
+      <div id="res-summary-items">
+        <div class="empty-state-sub" style="color:var(--ink-3);font-size:0.82rem;">
+          Vuelve al catálogo y selecciona propiedades para reservar.
+        </div>
+      </div>
+      <div class="cost-breakdown" id="cost-breakdown">
+        <div>
+          <div class="cost-label">Total a pagar por reserva</div>
+          <div class="form-hint" style="margin-top:2px;" id="nota-envio"></div>
+        </div>
+        <div class="cost-total" id="res-costo-total">0 Bs</div>
+      </div>
+    </div>
+
+    <div class="alert alert-info show" id="nota-parcial" style="display:none;">
+      <i class="bi bi-info-circle"></i>
+      Si pagas menos Bs del total, recibirás los primeros lugares en orden de selección.
+    </div>
+
+    <div class="form-card">
+      <div class="form-title">
+        <i class="bi bi-person-lines-fill" style="color:var(--gold);margin-right:8px;"></i>Tus datos personales
+      </div>
+
+      <div class="form-row cols-2">
+        <div class="form-group">
+          <label>Nombre completo *</label>
+          <input type="text" id="res-nombre" placeholder="Tu nombre completo">
+        </div>
+        <div class="form-group">
+          <label>Correo electrónico *</label>
+          <input type="email" id="res-email" placeholder="correo@ejemplo.com">
+        </div>
+      </div>
+
+      <div class="form-row cols-2">
+        <div class="form-group">
+          <label>Celular *</label>
+          <input type="tel" id="res-celular" placeholder="+591 70000000">
+          <div class="form-hint">Con código de país para WhatsApp</div>
+        </div>
+        <div class="form-group">
+          <label>Notas adicionales</label>
+          <input type="text" id="res-notas" placeholder="Alguna consulta o preferencia...">
+        </div>
+      </div>
+
+      <div style="margin-top:1.5rem;">
+        <label style="display:block;margin-bottom:8px;">
+          <i class="bi bi-receipt"></i> Comprobante de pago (QR / transferencia)
+        </label>
+        <div class="upload-zone" id="upload-zone-res"
+             onclick="document.getElementById('file-comprobante-res').click()">
+          <div class="upload-icon">📎</div>
+          <div>Clic para subir comprobante de pago</div>
+          <div style="font-size:0.72rem;margin-top:4px;color:var(--ink-3);">JPG, PNG o PDF · Máx 10MB</div>
+        </div>
+        <input type="file" id="file-comprobante-res" accept="image/*,.pdf" style="display:none;"
+               onchange="previewComprobante(this)">
+      </div>
+
+      <!-- QR e info de pago (generado dinámicamente) -->
+      <div style="margin-top:1.25rem;padding:1.25rem;background:var(--cream);border-radius:var(--radius-lg);border:1px solid var(--border);">
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink-3);margin-bottom:0.75rem;font-weight:500;">
+          <i class="bi bi-qr-code"></i> Información de pago
+        </div>
+        <div id="info-pago-display">
+          <p style="font-size:0.85rem;color:var(--ink-2);">
+            Configura tu URL o número de cuenta QR en <strong>Configuración</strong> para que aparezca aquí.
+          </p>
+        </div>
+      </div>
+
+      <div style="margin-top:1.75rem;display:flex;gap:1rem;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="showPage('catalogo', document.querySelector('nav button'))">
+          <i class="bi bi-arrow-left"></i> Volver al catálogo
+        </button>
+        <button class="btn btn-primary btn-lg" id="btn-enviar-reserva" onclick="enviarReserva()">
+          <i class="bi bi-send-check"></i> Enviar solicitud de reserva
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════
+     MODAL: DETALLE DE PROPIEDAD
+══════════════════════════════════ -->
+<div class="m-overlay" id="modal-prop">
+  <div class="m">
+    <div class="m-header">
+      <div class="m-title" id="modal-prop-title">Detalle</div>
+      <button class="m-close" onclick="cerrarModal('modal-prop')">✕</button>
+    </div>
+    <div class="m-body">
+      <div class="gallery" id="modal-gallery" style="display:none;"></div>
+      <div id="modal-direccion"></div>
+      <div id="modal-servicios" style="margin-bottom:1rem;"></div>
+      <div id="modal-detalles"></div>
+      <div style="margin-top:1rem;font-size:0.87rem;color:var(--ink-2);line-height:1.7;" id="modal-descripcion"></div>
+      <div style="margin-top:1.5rem;" id="modal-contacto"></div>
+    </div>
+    <div class="m-footer">
+      <button class="btn btn-outline" onclick="cerrarModal('modal-prop')">Cerrar</button>
+      <button class="btn btn-primary" id="modal-btn-reservar">Seleccionar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     MODAL: ÉXITO
+══════════════════════════════════ -->
+<div class="m-overlay" id="modal-exito">
+  <div class="m" style="max-width:440px;">
+    <div class="m-body" style="padding:3rem 2rem;text-align:center;">
+      <div style="font-size:3.5rem;margin-bottom:1rem;animation:fadeUp 0.4s ease;">✅</div>
+      <div style="font-family:var(--font-display);font-size:1.8rem;font-weight:300;margin-bottom:0.5rem;">¡Solicitud enviada!</div>
+      <p style="font-size:0.87rem;color:var(--ink-3);margin-bottom:1.5rem;">
+        Hola <strong id="exito-nombre"></strong>, recibimos tu reserva de
+        <strong id="exito-count"></strong> lugar(es) por <strong id="exito-costo"></strong>.
+        Verificaremos tu comprobante y te contactaremos por WhatsApp.
+      </p>
+      <div style="background:var(--cream-2);border-radius:var(--radius-lg);padding:1rem;margin-bottom:1.5rem;text-align:left;" id="exito-lista"></div>
+      <div style="font-size:0.78rem;color:var(--ink-3);margin-bottom:1.5rem;padding:0.75rem;background:var(--warning-bg);border-radius:var(--radius);">
+        🔒 Una vez verificado el pago, te enviaremos la dirección exacta y el contacto.
+      </div>
+      <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+        <a id="exito-wa-link" href="#" target="_blank" class="wa-btn">
+          <i class="bi bi-whatsapp"></i> Contactar por WhatsApp
+        </a>
+        <button class="btn btn-outline"
+                onclick="cerrarModal('modal-exito'); showPage('catalogo', document.querySelector('nav button'))">
+          Ver más propiedades
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SCRIPTS
+══════════════════════════════════ -->
+<!-- Bootstrap JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<!-- Variables de entorno (simuladas para navegador) -->
+<script src="env.js"></script>
+<!-- Lógica principal -->
+<script src="app.js"></script>
+<!-- Funciones extra de página (QR preview config) -->
+<script src="extras.js"></script>
+
+</body>
+</html>
